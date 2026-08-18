@@ -1,0 +1,53 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-ivory text-ink font-body antialiased;
+}
+
+h1, h2, h3, h4 {
+  @apply font-display;
+}
+
+@layer utilities {
+  .section-padding {
+    @apply px-6 sm:px-8 lg:px-12 xl:px-0;
+  }
+
+  .container-max {
+    @apply max-w-container mx-auto w-full;
+  }
+
+  /* Small gold flourish divider used under section headings */
+  .flourish {
+    @apply flex items-center justify-center gap-2 text-gold;
+  }
+  .flourish::before,
+  .flourish::after {
+    content: "";
+    @apply h-px w-8 bg-gold/50;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center gap-2 rounded-full bg-plum px-6 py-3 text-sm font-medium text-white shadow-soft transition-all duration-300 hover:bg-plum-light hover:shadow-lifted hover:-translate-y-0.5;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center gap-2 rounded-full border border-plum/15 bg-white px-6 py-3 text-sm font-medium text-ink shadow-soft transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lifted;
+  }
+}
+
+/* Respect reduced motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

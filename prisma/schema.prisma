@@ -1,0 +1,130 @@
+// Prisma schema for Visista by Neelu
+// Run `npm run db:generate` after editing this file.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // DATABASE_URL: Neon's *pooled* connection (hostname contains "-pooler")
+  // — what the running app uses for every normal query. Required on
+  // serverless hosting (Vercel) since each function invocation opens its
+  // own connection; without pooling, the DB's connection limit gets
+  // exhausted fast under any real traffic.
+  url       = env("DATABASE_URL")
+  // DIRECT_URL: Neon's *unpooled* connection (no "-pooler") — only used by
+  // `prisma migrate` / `prisma db push`, never by the running app. Both
+  // strings are on your Neon project's Connect screen.
+  directUrl = env("DIRECT_URL")
+}
+
+enum OrderStatus {
+  NEW
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String
+  price       Decimal  @db.Decimal(10, 2)
+  category    String
+  images      String[]
+  sizes       String[]
+  sku         String   @unique
+  stock       Int      @default(0)
+  isNew       Boolean  @default(false)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  orderItems  OrderItem[]
+
+  @@index([category])
+  @@index([isActive])
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  name      String
+  phone     String
+  address   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders    Order[]
+
+  @@index([phone])
+}
+
+model Order {
+  id               String        @id @default(cuid())
+  orderNumber      String        @unique
+
+  customerId       String
+  customer         Customer      @relation(fields: [customerId], references: [id])
+
+  items            OrderItem[]
+
+  subtotal         Decimal       @db.Decimal(10, 2)
+  shippingAmount   Decimal       @db.Decimal(10, 2) @default(0)
+  total            Decimal       @db.Decimal(10, 2)
+
+  paymentStatus    PaymentStatus @default(PENDING)
+  orderStatus      OrderStatus   @default(NEW)
+
+  // Snapshot of delivery details at time of order (kept even if Customer record changes later)
+  customerName     String
+  customerPhone    String
+  customerAddress  String
+  notes            String?
+
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  @@index([orderStatus])
+  @@index([paymentStatus])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id         String   @id @default(cuid())
+
+  orderId    String
+  order      Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId  String
+  product    Product  @relation(fields: [productId], references: [id])
+
+  // Snapshot fields — preserved even if the product is later edited/deleted
+  name       String
+  image      String
+  size       String
+  quantity   Int
+  unitPrice  Decimal  @db.Decimal(10, 2)
+  lineTotal  Decimal  @db.Decimal(10, 2)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime @default(now())
+}
