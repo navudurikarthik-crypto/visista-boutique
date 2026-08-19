@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   Phone,
 } from "lucide-react";
+import { PHONE_HREF, whatsAppLink } from "@/lib/site-config";
 
 export type OrderProduct = {
   name: string;
@@ -38,8 +39,6 @@ export function useOrder() {
   return ctx;
 }
 
-const OWNER_WHATSAPP = "919390862164";
-const OWNER_PHONE_HREF = "tel:+919390862164";
 const SIZES = ["Free Size", "XS", "S", "M", "L", "XL", "XXL", "Custom"];
 
 type Step = "form" | "sending" | "success";
@@ -124,8 +123,8 @@ export default function OrderProvider({ children }: { children: ReactNode }) {
       `Delivery Address: ${address.trim()}`,
       `Notes: ${notes.trim() || "-"}`,
     ];
-    const message = encodeURIComponent(lines.join("\n"));
-    const waUrl = `https://wa.me/${OWNER_WHATSAPP}?text=${message}`;
+    const message = lines.join("\n");
+    const waUrl = whatsAppLink(message);
 
     // Small delay purely for a polished "sending" UI state before handoff to WhatsApp.
     setTimeout(() => {
@@ -288,7 +287,7 @@ export default function OrderProvider({ children }: { children: ReactNode }) {
                     <p className="text-center text-xs text-ink/45">
                       Prefer to talk?{" "}
                       <a
-                        href={OWNER_PHONE_HREF}
+                        href={PHONE_HREF}
                         className="inline-flex items-center gap-1 font-medium text-plum hover:underline"
                       >
                         <Phone size={12} /> Call us instead
